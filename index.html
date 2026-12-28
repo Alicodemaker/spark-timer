@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-v="bc29aff0584d">
+<html lang="en" data-v="47577c0a57ee">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -19,7 +19,7 @@
 .su button[hidden]{display:none}.su button:disabled{opacity:.5}.su .q{background:none;color:#eef1ff;border:1px solid #ffffff2b}
 .su input{min-height:52px;padding:0 16px;border-radius:14px;border:1px solid #ffffff40;background:#13161f;font-size:16px}
 </style>
-<script src="shell.js?bc29aff0584d"></script>
+<script src="shell.js?47577c0a57ee"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;700;900&family=Quicksand:wght@500&display=swap" rel="stylesheet">
 <style>
@@ -125,6 +125,27 @@ textarea:focus{outline:none;border-bottom-color:var(--neon)}
 .row{display:flex;gap:10px;justify-content:center;width:100%}
 .row button{min-height:50px;padding:0 22px;border-radius:999px;border:1px solid var(--line);color:var(--dim)}
 #done{flex:1;max-width:300px;background:var(--neon);border-color:var(--neon);color:#0b0e1a;font-weight:700;font-size:17px}
+#tsw button.all{color:var(--neon);border-color:#8ea2ff66}
+#pj{position:fixed;inset:0;z-index:25;background:var(--bg);overflow-y:auto;padding:max(18px,env(safe-area-inset-top)) 16px 28px;display:flex;flex-direction:column;gap:12px}
+#pj[hidden]{display:none}
+#pj header{display:flex;align-items:center;gap:10px;min-height:44px}
+#pj header button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);color:var(--ink);font-size:20px;flex:none}
+#pj h2{margin:0;font-size:22px;font-weight:800;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#pj .pc{display:block;width:100%;text-align:left;padding:14px 16px;border-radius:18px;background:var(--card);border:1px solid var(--line);color:var(--ink)}
+#pj .pc.on{border-color:var(--neon)}
+#pj .pc b{display:flex;justify-content:space-between;gap:10px;font-size:17px}
+#pj .pc b span{color:var(--dim);font-weight:500;font-size:14px;flex:none}
+#pj .pb{height:6px;border-radius:9px;background:#ffffff1a;margin:10px 0 8px;overflow:hidden}
+#pj .pb i{display:block;height:100%;background:var(--neon);border-radius:9px}
+#pj .pc small{display:block;color:var(--dim);font-size:14px;line-height:1.35}
+#pj .st{display:flex;align-items:flex-start;gap:12px;width:100%;text-align:left;padding:12px 14px;border-radius:14px;border:1px solid transparent;color:var(--ink);font-size:15px;line-height:1.35}
+#pj .st em{font-style:normal;flex:none;width:22px;height:22px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-size:12px;margin-top:1px}
+#pj .st.d{color:var(--dim)}#pj .st.d span{text-decoration:line-through}#pj .st.d em{background:#ffffff14;border-color:transparent}
+#pj .st.c{background:#8ea2ff1f;border-color:var(--neon)}#pj .st.c em{border-color:var(--neon);background:var(--neon)}
+#pj .st span{flex:1}
+#pj .st a{flex:none;color:var(--neon);text-decoration:none;font-size:15px;padding:0 4px}
+#pj .st[hidden]{display:none}
+#pj .add{align-self:center;margin-top:6px;min-height:44px;padding:0 20px;border-radius:999px;border:1px dashed var(--line);color:var(--dim);font-size:15px}
 </style>
 
 <h1>Spark</h1>
@@ -153,6 +174,7 @@ textarea:focus{outline:none;border-bottom-color:var(--neon)}
 <div class="snd"><a id="sndgo" target="_blank" rel="noopener"><i>▶</i><div><span>ASMR playlist · shuffled</span><b id="sndname">…</b></div></a><button id="shuf" aria-label="Pick another sound">🔀</button></div>
 </div>
 </div>
+<div id="pj" hidden></div>
 <div id="tc" hidden><div class="tcbox"><b>Catch a thought</b><textarea id="tct" rows="3" placeholder="What popped into your head? Type, or use your keyboard mic"></textarea><small id="tcmsg"></small><div class="tcrow"><button id="tcmic" hidden aria-label="Dictate">🎤</button><button id="tcx">Cancel</button><button id="tcs">Save</button></div></div></div>
 <script>
 {
@@ -171,7 +193,7 @@ function loadPlan(p){if(!p||!Array.isArray(p.tasks)||!p.tasks.length)return fals
   let pos={};try{pos=JSON.parse(store.get('spark-pos','{}'))||{}}catch(e){}let cur=store.get('spark-cur','');
   if(String(p.rev)!==store.get('spark-rev','')){pos={};TASKS.forEach(t=>pos[t.id]=t.at||0);cur=p.current||'';store.set('spark-rev',String(p.rev));store.set('spark-pos',JSON.stringify(pos));store.set('spark-cur',cur)}
   TASKS.forEach(t=>{if(pos[t.id]==null)pos[t.id]=t.at||0});POS=pos;ti=Math.max(0,TASKS.findIndex(t=>t.id===cur));ci=Math.min(+POS[TASKS[ti].id]||0,TASKS[ti].steps.length);return true}
-function tswDraw(){const b=$('tsw');b.innerHTML='';TASKS.forEach((t,i)=>{const n=t.steps.length,k=i===ti?ci:(+POS[t.id]||0),e=document.createElement('button');e.type='button';e.className=i===ti?'on':'';e.textContent=k>=n?t.task+' ✓':`${t.task} · ${k+1}/${n}`;e.addEventListener('click',()=>{if(i===ti)return;pause();reset();save();fold(true);ti=i;ci=Math.min(+POS[t.id]||0,n);tiny=false;mi=0;save();showStep()});b.appendChild(e)});const a=b.querySelector('.on');if(a)a.scrollIntoView({block:'nearest',inline:'nearest'})}
+function tswDraw(){const b=$('tsw');b.innerHTML='';TASKS.forEach((t,i)=>{const n=t.steps.length,k=i===ti?ci:(+POS[t.id]||0),e=document.createElement('button');e.type='button';e.className=i===ti?'on':'';e.textContent=k>=n?t.task+' ✓':`${t.task} · ${k+1}/${n}`;e.addEventListener('click',()=>{if(i===ti)return;pause();reset();save();fold(true);ti=i;ci=Math.min(+POS[t.id]||0,n);tiny=false;mi=0;save();showStep()});b.appendChild(e)});{const e=document.createElement('button');e.type='button';e.className='all';e.textContent='All projects →';e.addEventListener('click',()=>pjOpen());b.appendChild(e)}const a=b.querySelector('.on');if(a)a.scrollIntoView({block:'nearest',inline:'nearest'})}
 const TK=()=>TASKS[Math.min(ti,TASKS.length-1)],SN=()=>TK().steps.length,fin=()=>ci>=SN();
 const stepObj=i=>i>=SN()?[TASKS[ti+1]?TASKS[ti+1].task:'All tasks done 🎉','That task is done. Tap Next task? to start this one.','',[]]:TK().steps[i],stepAt=i=>stepObj(i)[0];
 function save(){POS[TK().id]=ci;store.set('spark-pos',JSON.stringify(POS));store.set('spark-cur',TK().id)}
@@ -195,6 +217,18 @@ function logWin(text,p){const s=streak()+1;store.set('spark-day',today());store.
 function howToggle(open){const o=open??$('how').hidden;$('how').hidden=!o;$('hbtn').setAttribute('aria-expanded',o);$('hbtn').classList.toggle('open',o)}
 $('hbtn').addEventListener('click',()=>howToggle());
 function confetti(){const c=['#8ea2ff','#7fe0d9','#ffe27a','#ff8fc7','#b48bff'];const box=document.createElement('div');box.className='conf';for(let i=0;i<60;i++){const s=document.createElement('i');s.style.left=Math.random()*100+'%';s.style.background=c[i%c.length];s.style.animationDelay=Math.random()*.4+'s';s.style.setProperty('--dx',(Math.random()*120-60)+'px');s.style.setProperty('--r',(Math.random()*720)+'deg');box.appendChild(s)}document.body.appendChild(box);setTimeout(()=>box.remove(),2600)}
+/* projects dashboard */
+const esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+const posOf=i=>i===ti?ci:Math.min(+POS[TASKS[i].id]||0,TASKS[i].steps.length);
+function pjList(){const p=$('pj');p.innerHTML='<header><button type="button" id="pjx" aria-label="Back">←</button><h2>Projects</h2></header>'+TASKS.map((t,i)=>{const n=t.steps.length,k=posOf(i);return `<button type="button" class="pc${i===ti?' on':''}" data-i="${i}"><b>${esc(t.task)}<span>${k>=n?'✓ done':k+'/'+n}</span></b><div class="pb"><i style="width:${Math.round(k/n*100)}%"></i></div><small>${k>=n?'All steps done 🎉':'Next: '+esc(t.steps[k][0])}</small></button>`}).join('')+'<button type="button" class="add" id="pjadd">+ Add a task</button>';
+  $('pjx').onclick=()=>pjClose();$('pjadd').onclick=()=>{pjClose();tcOpen(true);$('tct').value='New task: ';};
+  p.querySelectorAll('.pc').forEach(c=>c.onclick=()=>pjTask(+c.dataset.i))}
+function pjTask(i){const t=TASKS[i],k=posOf(i),p=$('pj');p.innerHTML=`<header><button type="button" id="pjb" aria-label="Back">←</button><h2>${esc(t.task)}</h2></header>`+(k>0&&k<t.steps.length?`<button type="button" class="add" id="pjd">✓ ${k} done · show</button>`:'')+t.steps.map((s,j)=>`<div class="st ${j<k?'d':j===k?'c':''}"${j<k&&k<t.steps.length?' hidden':''} data-j="${j}"><em>${j<k?'✓':''}</em><span>${esc(s[0])}</span>${s[2]?`<a href="${esc(s[2])}" target="_blank" rel="noopener" aria-label="Open link">↗</a>`:''}</div>`).join('');
+  $('pjb').onclick=()=>pjList();const pd=$('pjd');if(pd)pd.onclick=()=>{p.querySelectorAll('.st.d').forEach(r=>r.hidden=false);pd.remove()};
+  p.querySelectorAll('.st').forEach(r=>r.onclick=e=>{if(e.target.closest('a'))return;const j=+r.dataset.j;pause();reset();save();ti=i;ci=j;tiny=false;mi=0;save();fold(true);showStep();pjClose()});p.scrollTop=0}
+function pjOpen(){pjList();$('pj').hidden=false;try{history.pushState({pj:1},'')}catch(e){}}
+function pjClose(){if($('pj').hidden)return;$('pj').hidden=true;try{if(history.state&&history.state.pj)history.back()}catch(e){}}
+addEventListener('popstate',()=>{$('pj').hidden=true});
 /* thought catcher */
 let DIC=null,listening=false;
 (async()=>{try{if(window.claude&&claude.use){DIC=await claude.use('dictation');if(DIC){$('tcmic').hidden=false;DIC.onPartial(({text})=>{$('tcmsg').textContent=text});DIC.onFinal(({text})=>{const t=$('tct');t.value+=(t.value?' ':'')+text;$('tcmsg').textContent=''});DIC.onState(({state})=>{listening=state==='listening';$('tcmic').classList.toggle('on',listening)})}}}catch(e){}})();
