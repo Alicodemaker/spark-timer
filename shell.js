@@ -73,7 +73,7 @@
       <small>Under "Repository access" choose "Only select repositories", then ${REPO}. Scroll down, tap Generate and copy the key.</small>
       <label for="su-key">2. Paste it here</label><input id="su-key" type="password" autocomplete="off" autocapitalize="off" spellcheck="false">
       <button id="su-go">Connect</button><small>The key stays on this phone and only opens that one repo.</small></div>`;
-    d.querySelector('#su-new').href = 'https://github.com/settings/personal-access-tokens/new?' + new URLSearchParams({ name: 'Spark app', description: 'Lets the Spark app read tasks and save wins', target_name: OWNER, expires_in: '365', contents: 'write' });
+    d.querySelector('#su-new').href = 'https://github.com/settings/personal-access-tokens/new?' + new URLSearchParams({ name: 'Spark app', description: 'Lets the Spark app read tasks and save wins', target_name: OWNER, expires_in: 'none', contents: 'write' });
     const m = d.querySelector('#su-msg'), i = d.querySelector('#su-key'), b = d.querySelector('#su-go'); m.textContent = msg;
     b.onclick = async () => {
       const v = i.value.trim(); if (!v) { m.textContent = 'Paste the key first.'; return }
