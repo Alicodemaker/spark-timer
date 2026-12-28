@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-v="d3f3e118dbab">
+<html lang="en" data-v="bc29aff0584d">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -19,7 +19,7 @@
 .su button[hidden]{display:none}.su button:disabled{opacity:.5}.su .q{background:none;color:#eef1ff;border:1px solid #ffffff2b}
 .su input{min-height:52px;padding:0 16px;border-radius:14px;border:1px solid #ffffff40;background:#13161f;font-size:16px}
 </style>
-<script src="shell.js?d3f3e118dbab"></script>
+<script src="shell.js?bc29aff0584d"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;700;900&family=Quicksand:wght@500&display=swap" rel="stylesheet">
 <style>
@@ -50,7 +50,9 @@ a{color:inherit}
 <section class="pray" id="pray" aria-live="polite"><div><b id="pnow">Prayer</b><small id="pnext"></small></div><button id="prayed">✓ Prayed</button></section>
 
 <style>
-h1{margin:4px 0 0;font-size:22px;line-height:1.2;font-weight:900;letter-spacing:.03em;color:var(--ink2)}
+h1{margin:10px 0 2px;font-size:22px;line-height:1.2;font-weight:900;letter-spacing:.03em;color:var(--ink2)}
+/* breathing room above the title, less when the prayer banner is there or the screen is short */
+.pray[hidden]~h1{margin-top:clamp(14px,5.6svh,46px)}
 .stepw{width:100%;position:relative}
 .stepw textarea{padding-right:26px;padding-left:26px;cursor:pointer;caret-color:transparent;user-select:none;-webkit-user-select:none}
 .stepw textarea:focus{border-bottom-color:var(--line)}
