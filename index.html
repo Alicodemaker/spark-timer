@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-v="580ea2ebceb3">
+<html lang="en" data-v="4e7ed70652e1">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -19,7 +19,7 @@
 .su button[hidden]{display:none}.su button:disabled{opacity:.5}.su .q{background:none;color:#eef1ff;border:1px solid #ffffff2b}
 .su input{min-height:52px;padding:0 16px;border-radius:14px;border:1px solid #ffffff40;background:#13161f;font-size:16px}
 </style>
-<script src="shell.js?580ea2ebceb3"></script>
+<script src="shell.js?4e7ed70652e1"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;700;900&family=Quicksand:wght@500&display=swap" rel="stylesheet">
 <style>
@@ -191,7 +191,7 @@ const store={get(k,d){try{return localStorage.getItem(k)??d}catch(e){return d}},
 
 /* timer */
 const BASE=120,CAP=1800;
-let elapsed=0,runFrom=0,timer=null;
+let elapsed=0,runFrom=0,timer=null,seen=0,beat=0;
 const PLAY='M7 4.2c0-1.300 1.400-2.100 2.500-1.400l11 7.300c1 .7 1 2.100 0 2.800l-11 7.300C8.400 20.900 7 20.100 7 18.800z',PAUSE='M6.500 3h2A1.500 1.500 0 0 1 10 4.500v15A1.500 1.500 0 0 1 8.500 21h-2A1.500 1.500 0 0 1 5 19.500v-15A1.500 1.500 0 0 1 6.500 3zM15.500 3h2A1.500 1.500 0 0 1 19 4.500v15a1.500 1.500 0 0 1-1.500 1.500h-2a1.500 1.500 0 0 1-1.500-1.500v-15A1.500 1.500 0 0 1 15.500 3z';
 /* Spark tasks are LIVE: Claude writes db doc spark/plan {rev, current, tasks:[{id,task,doneWhen,at,steps:[[text,how,link,[minis]]]}]} whenever tasks.md changes (bump rev). FALLBACK is only used until it loads. */
 const TASKS=[];
@@ -257,22 +257,22 @@ $('step').value=stepAt(ci);howFill();
 const fit=()=>{const t=$('step');t.style.height='auto';t.style.height=t.scrollHeight+'px'};
 $('step').addEventListener('click',()=>{if(own)return;$('step').blur();howToggle()});$('step').addEventListener('input',fit);$('step').addEventListener('keydown',e=>{if(own&&e.key==='Enter'){e.preventDefault();$('step').blur()}});$('ownx').addEventListener('click',ownOff);fit();addEventListener('resize',fit);
 const mmss=s=>`${Math.floor(s/60)}:${String(Math.floor(s)%60).padStart(2,'0')}`;
-const now=()=>timer?elapsed+(Date.now()-runFrom)/1000:elapsed;
-const pts=e=>Math.max(0,Math.floor((Math.min(e,CAP)-BASE)/300));
+/* no limit while the page is on screen. Away (screen off, other app, page asleep): it counts to 30 min at most, or stays at the last moment he was here if that was later. Play goes on from there */
+const raw=()=>elapsed+(Date.now()-runFrom)/1000,now=()=>timer?Math.min(raw(),Math.max(CAP,seen)):elapsed;
+const pts=e=>Math.max(0,Math.floor((e-BASE)/300));
 function draw(){
-  const e=Math.min(now(),CAP),over=e>=BASE;
+  const e=now(),over=e>=BASE;
   $('play').classList.toggle('over',over);$('play').classList.toggle('run',!!timer);$('ppi').setAttribute('d',timer?PAUSE:PLAY);
   if(!over){$('time').textContent=mmss(Math.ceil(BASE-e))}
   else{$('time').textContent='+'+mmss(e-BASE)}
   $('fill').style.transform=`scaleX(${over?((e-BASE)%300)/300:e/BASE})`;
   const p=pts(e);$('pts').textContent=over?`⚡ ${p} point${p===1?'':'s'}`:'';
 }
-function pause(){elapsed=Math.min(now(),CAP);clearInterval(timer);timer=null}
-function tick(){if(now()>=CAP){pause();$('hint').textContent='stopped at 30 min'}else if(now()>=BASE&&$('hint').dataset.o!=='1'){$('hint').textContent='keep going';$('hint').dataset.o='1'}draw()}
+function pause(){elapsed=now();clearInterval(timer);timer=null}
+function tick(){const t=Date.now();if(!document.hidden&&t-beat<8000)seen=raw();beat=t;if(raw()>Math.max(CAP,seen)){pause();$('hint').textContent=elapsed>CAP?'paused while away':'stopped at 30 min'}else if(now()>=BASE&&$('hint').dataset.o!=='1'){$('hint').textContent='keep going';$('hint').dataset.o='1'}draw()}
 $('play').addEventListener('click',()=>{
   if(timer){pause();$('hint').textContent='';draw();return}
-  if(elapsed>=CAP)return;
-  runFrom=Date.now();timer=setInterval(tick,250);fold(true);$('hint').dataset.o='';$('hint').innerHTML=elapsed>=BASE?'keep going':'';tick();
+  runFrom=beat=Date.now();seen=elapsed;timer=setInterval(tick,250);fold(true);$('hint').dataset.o='';$('hint').innerHTML=elapsed>=BASE?'keep going':'';tick();
 });
 /* other tasks stay hidden until the little arrow is tapped */
 function fold(o){$('wrap').classList.toggle('imm',o)}

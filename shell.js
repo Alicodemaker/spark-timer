@@ -96,10 +96,10 @@
     document.body.appendChild(d);
   }
 
-  /* updates: compare version.txt when the app opens or comes back; reload only while the timer is paused */
+  /* updates: compare version.txt when the app opens or comes back; reload only while the timer is at the start, so a paused time is never lost */
   const mine = document.documentElement.dataset.v;
   let fresh = false;
-  const swap = () => { const p = document.getElementById('play'), t = document.getElementById('tc'); if (fresh && !(p && p.classList.contains('run')) && (!t || t.hidden) && !document.getElementById('setup')) location.reload() };
+  const swap = () => { const p = document.getElementById('play'), t = document.getElementById('tc'); if (fresh && !(p && (p.classList.contains('run') || document.getElementById('time').textContent !== '2:00')) && (!t || t.hidden) && !document.getElementById('setup')) location.reload() };
   async function update() {
     try {
       const v = (await (await fetch('version.txt', { cache: 'no-store' })).text()).trim();
