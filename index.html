@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-v="9642d1e88992">
+<html lang="en" data-v="7e44a5c54536">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -19,7 +19,7 @@
 .su button[hidden]{display:none}.su button:disabled{opacity:.5}.su .q{background:none;color:#eef1ff;border:1px solid #ffffff2b}
 .su input{min-height:52px;padding:0 16px;border-radius:14px;border:1px solid #ffffff40;background:#13161f;font-size:16px}
 </style>
-<script src="shell.js?9642d1e88992"></script>
+<script src="shell.js?7e44a5c54536"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;700;900&family=Quicksand:wght@500&display=swap" rel="stylesheet">
 <style>
@@ -283,7 +283,7 @@ function draw(){
   const p=pts(e);$('pts').textContent=over?`⚡ ${p} point${p===1?'':'s'}`:'';
 }
 function pause(){elapsed=now();clearInterval(timer);timer=null;setTimeout(awSync)}
-function tick(){const t=Date.now();if(!document.hidden&&t-beat<8000)seen=raw();beat=t;if(raw()>Math.max(CAP,seen)){pause();$('hint').textContent=elapsed>CAP?'paused while away':'stopped at 30 min'}else if(now()>=BASE&&$('hint').dataset.o!=='1'){$('hint').textContent='keep going';$('hint').dataset.o='1'}draw()}
+function tick(){/* one clock reading per tick (two readings a moment apart once looked like 'away'). Away = not on screen for over a minute */const t=Date.now(),n=elapsed+(t-runFrom)/1000,gap=t-beat;if(!document.hidden&&(gap<60000||n<=Math.max(CAP,seen))){seen=n;beat=t}else if(n>Math.max(CAP,seen)&&gap>=60000){pause();$('hint').textContent=elapsed>CAP?'paused while away':'stopped at 30 min'}else if(now()>=BASE&&$('hint').dataset.o!=='1'){$('hint').textContent='keep going';$('hint').dataset.o='1'}draw()}
 $('play').addEventListener('click',()=>{
   if(timer){pause();$('hint').textContent='';draw();return}
   runFrom=beat=Date.now();seen=elapsed;timer=setInterval(tick,250);fold(true);$('hint').dataset.o='';$('hint').innerHTML=elapsed>=BASE?'keep going':'';tick();awSync();
@@ -689,6 +689,8 @@ function build(k){
    Time = all running time of this visit (tot), also across steps. Try one: #bit/20/whale = character / minutes / surprise */
 let clouds=null,more=null,light0=false,inkNow=null,tot=0,te=0,tm=0,hk=0,nextEv=0,ev=null,bag=[],whaled=false,hvn=null,hvT=-9,auC=null,auT=-9;
 const ink=l=>{if(l===inkNow)return;inkNow=l;document.documentElement.style.setProperty('--ink2',l&&!light0?'#f4f1ff':w.ink);document.documentElement.classList.toggle('night',l)};
+/* the first 30 minutes stay calm: no changes, no surprises */
+const CALM=1800;
 const MOOD={
  own:{mul:'#ffffff',add:['#ffb070',0],a:0,b:.72,st:0,cl:1,au:0,dk:0},
  gold:{sky:['#8f8fdc','#d99cc8','#ffab94','#ffc884','#ffe6a8'],mul:'#ffdcc0',add:['#ff9a4a',.12],a:.12,b:.72,st:0,cl:.9,au:0,dk:0},
@@ -697,9 +699,9 @@ const MOOD={
  dawn:{sky:['#3c4188','#7d6bb4','#d893b8','#ffbca4','#ffe4b4'],mul:'#d8a8cc',add:['#ff9a8a',.14],a:.3,b:.66,st:.25,cl:.5,au:0,dk:1},
  deep:{sky:['#080d2c','#111c4c','#22387a','#35609a','#5f9ab4'],mul:'#9aa6dc',add:['#3a7ad0',.05],a:-.02,b:.72,st:1,cl:.4,au:1,dk:1},
  rise:{sky:['#4a63b4','#8a8ed0','#e6a4b8','#ffc79c','#ffeabc'],mul:'#ffe8dc',add:['#ff9a68',.26],a:.5,b:.36,st:0,cl:1,au:0,dk:1}};
-const DAY=[[0,'own'],[4,'own'],[9,'gold'],[14,'dusk'],[19,'night'],[32,'night'],[38,'dawn'],[45,'own']],NIGHT=[[0,'own'],[4,'own'],[10,'deep'],[18,'deep'],[24,'dawn'],[30,'rise'],[38,'rise'],[45,'own']];
+const DAY=[[0,'own'],[1,'own'],[9,'gold'],[14,'dusk'],[19,'night'],[32,'night'],[38,'dawn'],[45,'own']],NIGHT=[[0,'own'],[1,'own'],[10,'deep'],[18,'deep'],[24,'dawn'],[30,'rise'],[38,'rise'],[45,'own']];
 const hx=h=>{const n=parseInt(h.slice(1),16);return[n>>16,n>>8&255,n&255]},mc=(a,b,k)=>{const p=hx(a),q=hx(b);return'#'+p.map((v,i)=>Math.round(v+(q[i]-v)*k).toString(16).padStart(2,'0')).join('')};
-function mood(sec){const L=light0?NIGHT:DAY,m=(sec/60)%45;let i=0;while(m>=L[i+1][0])i++;const A=MOOD[L[i][1]],Z=MOOD[L[i+1][1]],k=A===Z?0:ease((m-L[i][0])/(L[i+1][0]-L[i][0])),f=n=>A[n]+(Z[n]-A[n])*k;
+function mood(sec){const L=light0?NIGHT:DAY,m=sec<CALM?0:((sec-CALM)/60)%45;let i=0;while(m>=L[i+1][0])i++;const A=MOOD[L[i][1]],Z=MOOD[L[i+1][1]],k=A===Z?0:ease((m-L[i][0])/(L[i+1][0]-L[i][0])),f=n=>A[n]+(Z[n]-A[n])*k;
   return{sky:w.sky.map((c,j)=>mc((A.sky||w.sky)[j],(Z.sky||w.sky)[j],k)),mul:mc(A.mul,Z.mul,k),add:[mc(A.add[0],Z.add[0],k),A.add[1]+(Z.add[1]-A.add[1])*k],a:f('a'),b:f('b'),st:f('st'),cl:f('cl'),au:f('au'),dk:f('dk')}}
 const auc=(()=>{const c=cnv(4,200),x=c.getContext('2d');x.fillStyle=lin(x,0,0,0,200,[[0,'rgba(150,110,255,0)'],[.35,'rgba(130,130,255,.35)'],[.75,'rgba(90,255,200,.8)'],[1,'rgba(90,255,190,0)']]);x.fillRect(0,0,4,200);return c})();
 /* painted small and about 11 times a second, then stretched: soft and cheap */
@@ -753,8 +755,8 @@ const EV={
    const n=Math.sin(t*.9)*3,N=[[26,-56],[40,-70],[49,-88],[54,-106],[58+n*.5,-122],[63+n,-134]];SP(g,RIB(N,v=>15*(1-v)+5.500),'#8f6a98',[[34,-90,26,'#d8b0c8',.65],[60,-76,22,'#4c3262',.5]]);SH(g,'M-42,-50C-38,-76 24,-80 40,-58C44,-40 24,-28 -2,-28C-26,-28 -42,-36 -42,-50Z','#8f6a98',[[-10,-76,38,'#dcb6cc',.7],[4,-26,36,'#4c3262',.6]]);
    L(-28,2.900,c);L(14,5.300,c);[[-18,-62,5],[-4,-67,4],[10,-64,5],[-28,-54,3.500],[22,-58,3]].forEach(([x,y,z])=>E(g,x,y,z,z*.7,['rgba(240,190,170,.5)','rgba(240,190,170,.4)','rgba(240,190,170,.2)']));g.translate(63+n,-136);SH(g,'M-7,2C-8,-9 4,-12 11,-7L21,-3C23,2 19,5 13,5C5,7 -5,8 -7,2Z','#98729f',[[0,-9,13,'#e4c0d4',.8],[14,6,10,'#4c3262',.5]]);eye(g,7,-3,1.500);LN(g,[11,2,15,3,19,1],1.100,'#4c3262');
    F(g,'M15,4C20,3 25,5 27,9C22,10 17,8 15,4Z','#7fae6a');g.restore()}}};
-function pass(){const ok=Object.keys(EV).filter(n=>{const v=EV[n];return(!v.w||v.w===key)&&!v.rare&&!(v.dark&&!inkNow)&&!(v.light&&inkNow)});if(!whaled&&tot>480&&Math.random()<.16){whaled=true;return'whale'}bag=bag.filter(n=>ok.includes(n));if(!bag.length){bag=ok.filter(n=>n!==(ev&&ev.n)).sort(()=>Math.random()-.5);/* the world's own one first */bag.sort((a,b)=>(EV[b].w?1:0)-(EV[a].w?1:0));if(Math.random()<.5)bag.push(bag.shift())}return bag.shift()}
-function journey(dt,e,run){const d=e-te;te=e;if(d>0&&run)tot+=d;tm+=(tot-tm)*Math.min(1,dt*.8);if(!nextEv)nextEv=150+Math.random()*60;
+function pass(){const ok=Object.keys(EV).filter(n=>{const v=EV[n];return(!v.w||v.w===key)&&!v.rare&&!(v.dark&&!inkNow)&&!(v.light&&inkNow)});if(!whaled&&tot>CALM+480&&Math.random()<.16){whaled=true;return'whale'}bag=bag.filter(n=>ok.includes(n));if(!bag.length){bag=ok.filter(n=>n!==(ev&&ev.n)).sort(()=>Math.random()-.5);/* the world's own one first */bag.sort((a,b)=>(EV[b].w?1:0)-(EV[a].w?1:0));if(Math.random()<.5)bag.push(bag.shift())}return bag.shift()}
+function journey(dt,e,run){const d=e-te;te=e;if(d>0&&run)tot+=d;tm+=(tot-tm)*Math.min(1,dt*.8);if(!nextEv)nextEv=CALM+20+Math.random()*60;
   if(run&&!calm&&tot>=nextEv){ev={n:pass(),q:0};nextEv=tot+150+Math.random()*120}if(ev&&ev.q<1)ev.q+=dt/EV[ev.n].d}
 const show=(at,t)=>{if(ev&&ev.q<1&&EV[ev.n].at===at)EV[ev.n].f(ev.q,t)};
 const strip=([l,v],y)=>{const o=((dist*v)%l.w+l.w)%l.w;for(let a=-o;a<W;a+=l.w)g.drawImage(l.c,Math.round(a*D)/D,Math.round((y-l.up)*D)/D,l.w+.6,l.h)};
