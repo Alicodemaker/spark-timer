@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-v="18ebde76c207">
+<html lang="en" data-v="6b23941e7fcd">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -19,7 +19,7 @@
 .su button[hidden]{display:none}.su button:disabled{opacity:.5}.su .q{background:none;color:#eef1ff;border:1px solid #ffffff2b}
 .su input{min-height:52px;padding:0 16px;border-radius:14px;border:1px solid #ffffff40;background:#13161f;font-size:16px}
 </style>
-<script src="shell.js?18ebde76c207"></script>
+<script src="shell.js?6b23941e7fcd"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;700;900&family=Quicksand:wght@500&display=swap" rel="stylesheet">
 <style>
@@ -91,11 +91,14 @@ h1{margin:10px 0 2px;font-size:22px;line-height:1.2;font-weight:900;letter-spaci
 .tcrow button{min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);color:var(--dim)}
 #tcs{background:var(--neon);border-color:var(--neon);color:#0b0e1a;font-weight:700}
 #tcmic{margin-right:auto;font-size:18px}#tcmic[hidden]{display:none}#tcmic.on{background:#e0525b;border-color:#e0525b;color:#fff}
-#how{width:100%;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;display:flex;align-items:center;gap:12px;margin-top:-4px}
+#how{width:100%;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;align-items:flex-start;gap:12px;margin-top:-4px}
 #how[hidden]{display:none}
-#how p{margin:0;flex:1;font-size:15px;line-height:1.4;color:var(--ink)}
-#howgo{flex:none;min-height:44px;padding:0 16px;border-radius:999px;background:var(--neon);color:#0b0e1a;font-weight:700;text-decoration:none;display:grid;place-items:center}
-#howgo[hidden]{display:none}
+#how p{margin:0;font-size:14px;line-height:1.45;color:var(--ink);white-space:pre-line;text-align:left}
+#how p:empty{display:none}
+.lk{display:flex;flex-wrap:wrap;gap:6px}
+.panel:has(#how:not([hidden])) .snd{display:none}
+.lk a{min-height:38px;padding:0 11px;white-space:nowrap;border-radius:999px;background:var(--neon);color:#0b0e1a;font-weight:700;font-size:14px;text-decoration:none;display:grid;place-items:center}
+.lk a.ask{background:none;border:1px solid #ffffff40;color:var(--ink);font-weight:500}
 /* checklist inside a step: tick the box, or tap the text for its info and link */
 /* shows exactly one subtask; the others are a scroll away. The rail on the right shows how many there are */
 .ckw{position:relative;width:100%;margin-top:-4px}
@@ -116,9 +119,8 @@ h1{margin:10px 0 2px;font-size:22px;line-height:1.2;font-weight:900;letter-spaci
 .ct{min-height:max(50px,var(--h,0px));padding:8px 24px 8px 0;display:flex;align-items:center;gap:10px;text-align:left;font-size:15px;line-height:1.35}
 .ct span{flex:1}.ct svg{flex:none;width:11px;height:7px;color:var(--dim);transition:transform .2s}.ci.o .ct svg{transform:rotate(180deg)}
 .ci.d .ct span{color:var(--dim);text-decoration:line-through}
-.cx{grid-column:2;display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:0 24px 14px 0}
+.cx{grid-column:1/3;display:flex;flex-direction:column;align-items:flex-start;gap:9px;padding:0 20px 12px 14px}
 .cx p{margin:0;font-size:14px;line-height:1.45;color:var(--dim);white-space:pre-line}
-.cx a{min-height:40px;padding:0 16px;border-radius:999px;background:var(--neon);color:#0b0e1a;font-weight:700;font-size:15px;text-decoration:none;display:grid;place-items:center}
 #hbtn::before{content:attr(data-n);position:absolute;top:-13px;left:50%;transform:translateX(-50%);font-size:12px;font-weight:700;color:var(--dim)}
 #hbtn[data-n=""]::before{content:none}
 #done.ready{box-shadow:0 0 0 3px #8ea2ff55,0 0 22px #8ea2ff88}
@@ -230,7 +232,7 @@ h1{transition:color 1.5s,opacity .6s}
 <div id="tsw" aria-label="Tasks"></div><div id="meta"><span id="plabel"></span><span id="dots"></span><span id="streak"></span><button id="ownx" type="button"></button></div>
 <div class="stepw"><textarea id="step" rows="1" readonly aria-label="Current step, tap for how-to">Grab your laptop and open it</textarea><button id="hbtn" aria-label="How to do this step" aria-expanded="false"><svg viewBox="0 0 15 10"><path d="M1 5h12M9 1l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
 <div id="nextl"></div>
-<div id="how" hidden><p id="howtxt"></p><a id="howgo" target="_blank" rel="noopener" hidden>Open ↗</a></div>
+<div id="how" hidden><p id="howtxt"></p><div class="lk" id="howgo"></div></div>
 <div class="ckw"><div id="ckl" hidden></div><div id="ckr" aria-hidden="true"></div></div>
 <div class="row"><button id="done">✓ Done</button><button id="tcb" aria-label="Catch a thought">💭</button></div>
 
@@ -259,12 +261,14 @@ const PLAY='M7 4.2c0-1.300 1.400-2.100 2.500-1.400l11 7.300c1 .7 1 2.100 0 2.800
 /* Spark tasks are LIVE: Claude writes db doc spark/plan {rev, current, tasks:[{id,task,doneWhen,at,steps:[[text,how,link,[minis]]]}]} whenever tasks.md changes (bump rev). FALLBACK is only used until it loads. */
 const TASKS=[];
 const FALLBACK=SPARK.plan;
-let POS={},ti=0,ci=0,own=false;
+let POS={},ti=0,ci=0,own=false,HELP='';
 /* DN = the steps that are really done, per project. home = the step he is on; ci = the one on screen (tapping ahead is only a peek, home stays) */
 let DN={},home=0;
 const dn=i=>DN[TASKS[i].id]||(DN[TASKS[i].id]=[]),isD=(i,j)=>dn(i).includes(j),len=i=>TASKS[i].steps.length,allD=i=>TASKS[i].steps.every((_,j)=>isD(i,j));
 /* the next open step from here on, then the skipped ones before it; len = all done */
 const openFrom=(i,a)=>{const n=len(i);for(let k=0;k<n;k++){const j=(a+k)%n;if(!isD(i,j))return j}return n};
+/* the order on screen: finished ones first (in the order he did them), then what is left */
+const ordr=i=>[...dn(i),...TASKS[i].steps.map((_,j)=>j).filter(j=>!isD(i,j))],place=(i,j)=>{const k=ordr(i).indexOf(j);return k<0?len(i):k};
 const nextP=()=>TASKS.findIndex((_,i)=>i!==ti&&!allD(i));
 /* finds: what has passed by in the worlds, kept on this device {name: times seen}. 300 so far, on the way to 1000: [where, 'id:Title|...'] */
 const PLACES=[['Anywhere','geese:Wild geese|balloon:Hot air balloon|rainbow:Rainbow|meteors:Shooting stars|whale:Star whale|canary:Canary|phoenix:Phoenix|plane:Paper plane|crane:Paper crane|skylamps:Sky lanterns|airship:Little airship|biplane:Biplane|rocket:Rocket|ufo:Tiny UFO|comet:Happy comet|planet:Ringed planet|satellite:Satellite|bear:Star bear|manta:Manta ray|turtle:Sky turtle|seahorse:Seahorse|octopus:Octopus|puffer:Pufferfish|goldfish:Goldfish|cloudsheep:Cloud sheep|raincloud:Rain cloud|dandelion:Dandelion seeds|skyship:Flying ship|parrot:Parrot|dove:Dove|hummingbird:Hummingbird|toucan:Toucan|kingfisher:Kingfisher|lemonfly:Lemon butterfly|zebrafly:Zebra butterfly|clownfish:Clownfish|bluetang:Blue tang|angelfish:Angelfish|betta:Betta fish|dolphin:Dolphin|narwhal:Narwhal|manta2:Sunset ray|coralturtle:Coral turtle|nightballoon:Night balloon|partyballoons:Party balloons|submarine:Submarine|helicopter:Helicopter|blueplanet:Blue planet|mossplanet:Mossy planet|thunder:Grumpy cloud|sun:Sleepy sun|music:Music notes|sunbrella:Yellow umbrella|bubbles:Bubbles|leaves:Autumn leaves|feather:Magic feather|pelican:Pelican|swan:Swan|stork:Stork|peacock:Peacock|flamingo:Flamingo|gull:Seagull|shark:Baby shark|orca:Orca|squid:Squid|nautilus:Nautilus|skytrain:Sky train|icecream:Ice cream|donut:Donut|cupcake:Cupcake|melon:Watermelon|guitar:Guitar|headphones:Headphones|gamepad:Game controller|robot:Little robot|parachute:Parachute|hangglider:Hang glider|astronaut:Astronaut|galaxy:Tiny galaxy|letter:Flying letter|clover:Lucky clover|pinwheel:Pinwheel|rubberduck:Rubber duck|sailboat:Sailboat'],
@@ -283,7 +287,7 @@ $('fb').addEventListener('click',()=>fdOpen());$('fb').classList.toggle('new',st
 function fdOpen(){store.set('spark-fnew','');$('fb').classList.remove('new');const p=$('pj');p.innerHTML='<header><button type="button" id="pjx" aria-label="Back">←</button><h2>Finds</h2><span class="fn">'+fdN()+'</span></header>'+PLACES.map(([w,l])=>`<h3>${w}<span>${l.filter(e=>FD[e[0]]).length}/${l.length}</span></h3><div class="fg">`+l.map(([k,n])=>`<div class="fc${FD[k]?'':' no'}"><canvas data-k="${k}"></canvas><b>${FD[k]?n:'?'}</b>${FD[k]>1?`<small>×${FD[k]}</small>`:''}</div>`).join('')+'</div>').join('');
   /* pictures are painted only when they scroll into view */const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;io.unobserve(e.target);const k=e.target.dataset.k;SC.pic(k,e.target,232,174,!FD[k])}),{root:p,rootMargin:'200px'});
   p.hidden=false;p.scrollTop=0;p.querySelectorAll('canvas').forEach(c=>io.observe(c));$('pjx').onclick=()=>pjClose();try{history.pushState({pj:1},'')}catch(e){}}
-function loadPlan(p){if(!p||!Array.isArray(p.tasks)||!p.tasks.length)return false;const T0=TASKS.slice();TASKS.length=0;p.tasks.forEach(t=>{if(t&&Array.isArray(t.steps)&&t.steps.length)TASKS.push(t)});if(!TASKS.length){T0.forEach(t=>TASKS.push(t));return false}
+function loadPlan(p){if(!p||!Array.isArray(p.tasks)||!p.tasks.length)return false;if(/^https:\/\/claude\.ai\//.test(p.help||''))HELP=p.help;const T0=TASKS.slice();TASKS.length=0;p.tasks.forEach(t=>{if(t&&Array.isArray(t.steps)&&t.steps.length)TASKS.push(t)});if(!TASKS.length){T0.forEach(t=>TASKS.push(t));return false}
   let pos={};try{pos=JSON.parse(store.get('spark-pos','{}'))||{}}catch(e){}let cur=store.get('spark-cur','');
   let dq={};try{dq=JSON.parse(store.get('spark-done','{}'))||{}}catch(e){}
   if(String(p.rev)!==store.get('spark-rev','')){pos={};dq={};TASKS.forEach(t=>pos[t.id]=t.at||0);cur=p.current||'';/* the built-in list only fills the first moment: it must not overwrite where he was */if(p!==FALLBACK||window.SPARK){store.set('spark-rev',String(p.rev));store.set('spark-pos',JSON.stringify(pos));store.set('spark-cur',cur);store.set('spark-done','{}')}}
@@ -294,7 +298,7 @@ const at=i=>{const h=+POS[TASKS[i].id]||0;return allD(i)?len(i):h>=len(i)||isD(i
 let lastP=store.get('spark-proj','');
 function goTask(i){if(i===ti){if(own)ownOff();fold(true);return}ownOff();pause();reset();save();fold(true);ti=i;home=ci=at(ti);save();showStep()}
 function tswDraw(){const b=$('tsw');b.innerHTML='';const add=(t,c,f)=>{const e=document.createElement('button');e.type='button';e.className=c;e.textContent=t;e.addEventListener('click',f);b.appendChild(e)},
-  chip=i=>{const t=TASKS[i],n=t.steps.length,k=posOf(i);add(k>=n?t.task+' ✓':`${t.task} · ${k+1}/${n}`,i===ti&&!own?'on':'',()=>goTask(i))},ch=TASKS.findIndex(t=>t.id==='CH');
+  chip=i=>{const t=TASKS[i],n=t.steps.length,k=posOf(i);add(k>=n?t.task+' ✓':`${t.task} · ${place(i,k)+1}/${n}`,i===ti&&!own?'on':'',()=>goTask(i))},ch=TASKS.findIndex(t=>t.id==='CH');
   if(ti!==ch&&lastP!==TK().id){lastP=TK().id;store.set('spark-proj',lastP)}
   add('+ New','own'+(own?' on':''),()=>own?fold(true):ownOn());const p=ti!==ch?ti:Math.max(0,TASKS.findIndex(t=>t.id===lastP));if(p!==ch)chip(p);if(ch>=0)chip(ch);add('All projects →','all',()=>pjOpen())}
 const TK=()=>TASKS[Math.min(ti,TASKS.length-1)],SN=()=>TK().steps.length,fin=()=>ci>=SN();
@@ -315,22 +319,27 @@ function ckCount(){const c=ckGet(),n=c.filter(Boolean).length;$('hbtn').dataset.
 const ckRows=()=>[...$('ckl').querySelectorAll('.ci')];
 function ckRail(){$('ckr').innerHTML=ckRows().map(e=>`<i class="${e.classList.contains('d')?'d ':''}${e.classList.contains('cur')?'c':''}"></i>`).join('')}
 /* as tall as the tallest subtask, so nothing jumps while scrolling; an opened one may be taller */
-function ckFit(){const b=$('ckl');if(b.hidden)return;b.style.setProperty('--h','0px');const H=Math.max(0,...[...b.querySelectorAll('.ct')].map(e=>e.offsetHeight)),o=b.querySelector('.ci.o');b.style.setProperty('--h',H+'px');b.style.height=(o?Math.min(o.offsetHeight,Math.max(170,innerHeight*.3)):H)+2+'px'}
+function ckFit(){const b=$('ckl');if(b.hidden)return;b.style.setProperty('--h','0px');const H=Math.max(0,...[...b.querySelectorAll('.ct')].map(e=>e.offsetHeight)),o=b.querySelector('.ci.o');b.style.setProperty('--h',H+'px');b.style.height=(o?Math.min(o.offsetHeight,Math.max(200,innerHeight*.31)):H)+2+'px'}
 function ckCur(e){ckRows().forEach(x=>{x.classList.toggle('cur',x===e);if(x!==e&&x.classList.contains('o')){x.classList.remove('o');x.querySelector('.cx').hidden=true}});ckRail()}
 /* to the first open subtask */
 function ckFocus(how){const L=ckRows(),c=L.find(e=>!e.classList.contains('d'))||L[L.length-1];if(!c)return;if(how!=='smooth')ckCur(c);ckFit();$('ckl').scrollTo({top:c.offsetTop,behavior:how||'auto'});if(how==='smooth'&&Math.abs(c.offsetTop-$('ckl').scrollTop)<2)ckCur(c)}
 let ckS=0;$('ckl').addEventListener('scroll',()=>{if(ckS)return;ckS=requestAnimationFrame(()=>{ckS=0;const y=$('ckl').scrollTop,L=ckRows();let m=null,d=1e9;L.forEach(e=>{const q=Math.abs(e.offsetTop-y);if(q<d){d=q;m=e}});if(m&&!m.classList.contains('cur')&&!L.some(e=>e.classList.contains('o')&&y>=e.offsetTop&&y<e.offsetTop+e.offsetHeight-60)){ckCur(m);ckFit()}})});
 addEventListener('resize',()=>ckFit());
 function ckDraw(){const L=items(),b=$('ckl');b.innerHTML='';const c=ckGet(),s0=stepObj(ci);/* a note about the whole step sits in the first subtask */L.forEach(([t,info,link],i)=>{if(!i){info=[s0[1],info].filter(Boolean).join('\n');link=link||s0[2]}const e=document.createElement('div');e.className='ci'+(c[i]?' d':'');
-  e.innerHTML=`<button type="button" class="cb" role="checkbox" aria-checked="${c[i]}" aria-label="${esc(t)}"><i><svg viewBox="0 0 14 11"><path d="M1.500 5.500l3.800 3.800L12.500 1.500" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round"/></svg></i></button><button type="button" class="ct"><span>${esc(t)}</span>${info||link?'<svg viewBox="0 0 10 6"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.600" stroke-linecap="round" stroke-linejoin="round"/></svg>':''}</button>${info||link?`<div class="cx" hidden>${info?`<p>${esc(info)}</p>`:''}${link?`<a href="${esc(link)}" target="_blank" rel="noopener">Open ↗</a>`:''}</div>`:''}`;
+  e.innerHTML=`<button type="button" class="cb" role="checkbox" aria-checked="${c[i]}" aria-label="${esc(t)}"><i><svg viewBox="0 0 14 11"><path d="M1.500 5.500l3.800 3.800L12.500 1.500" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round"/></svg></i></button><button type="button" class="ct"><span>${esc(t)}</span>${info||link||HELP?'<svg viewBox="0 0 10 6"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.600" stroke-linecap="round" stroke-linejoin="round"/></svg>':''}</button>${info||link||HELP?`<div class="cx" hidden>${info?`<p>${esc(info)}</p>`:''}<div class="lk">${lkHtml(link,askQ(s0[0],t))}</div></div>`:''}`;
   const q=e.querySelector('.cb'),x=e.querySelector('.cx'),tick=()=>{const a=(CK[ckKey()]||[]).filter(y=>y!==t),on=!e.classList.contains('d');if(on)a.push(t);ckSet(a.length?a:null);e.classList.toggle('d',on);q.setAttribute('aria-checked',on);if(on&&x){x.hidden=true;e.classList.remove('o')}ckCount();ckRail();ckFit();if(on)setTimeout(()=>ckFocus('smooth'),420)};
   q.onclick=tick;e.querySelector('.ct').onclick=()=>{if(!x)return tick();const o=x.hidden;b.querySelectorAll('.cx').forEach(y=>{y.hidden=true;y.parentNode.classList.remove('o')});x.hidden=!o;e.classList.toggle('o',o);ckFit();$('ckl').scrollTop=e.offsetTop};b.appendChild(e)});ckFocus()}
-function howFill(){const s=stepObj(ci);$('howtxt').textContent=s[1]||'';$('howgo').hidden=!s[2];if(s[2])$('howgo').href=s[2];ckDraw();ckCount();meta()}
+/* a link is one address or a list of [name, address]. Every step also gets 'Ask SparkNudge': it opens the project and copies the question, ready to paste */
+const links=l=>(Array.isArray(l)?l:l?[['Open',l]]:[]).filter(x=>x&&x[1]),one=l=>(links(l)[0]||[])[1]||'';
+const lkHtml=(l,q)=>links(l).map(([n,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)} ↗</a>`).join('')+(HELP?`<a class="ask" href="${esc(HELP)}" target="_blank" rel="noopener" data-q="${esc(q)}">Ask SparkNudge ↗</a>`:'');
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('.ask');if(!a)return;try{navigator.clipboard.writeText(a.dataset.q).then(()=>say('Question copied, just paste it'),()=>{})}catch(x){}});
+const askQ=(t,sub)=>`Help me with this step: "${sub||t}"${sub?` (part of "${t}")`:''}, from ${TK().task}. Tell me exactly what to do, where and how, short.`;
+function howFill(){const s=stepObj(ci);$('howtxt').textContent=s[1]||'';$('howgo').innerHTML=fin()?'':lkHtml(s[2],askQ(s[0]));ckDraw();ckCount();meta()}
 const today=()=>new Date().toLocaleDateString('sv');
 function streak(){return store.get('spark-day','')===today()?+store.get('spark-n',0):0}
 function meta(){tswDraw();const n=SN(),nx=nextP()>=0,seen=!fin()&&isD(ti,ci);
-  $('plabel').textContent=fin()?`🎉 ${TK().task} done!`:TK().task+` · ${ci+1}/${n}`;
-  $('dots').innerHTML=TK().steps.map((_,i)=>`<i data-i="${i}" class="${isD(ti,i)?'d ':''}${i===ci?'c':i===home?'h':''}"></i>`).join('');
+  $('plabel').textContent=fin()?`🎉 ${TK().task} done!`:TK().task+` · ${place(ti,ci)+1}/${n}`;
+  $('dots').innerHTML=ordr(ti).map(i=>`<i data-i="${i}" class="${isD(ti,i)?'d ':''}${i===ci?'c':i===home?'h':''}"></i>`).join('');
   $('nextl').textContent='';
   if(own){$('plabel').textContent='New task';$('ownx').textContent='← '+TK().task;$('done').textContent='✓ Done';$('done').disabled=false;$('done').style.opacity=1;return}
   const s=streak();$('streak').textContent=s?`🔥 ${s} today`:'';
@@ -348,7 +357,7 @@ const posOf=i=>i===ti?home:at(i);
 function pjList(){const p=$('pj');p.innerHTML='<header><button type="button" id="pjx" aria-label="Back">←</button><h2>Projects</h2></header>'+TASKS.map((t,i)=>i).sort((a,b)=>(posOf(a)>=TASKS[a].steps.length)-(posOf(b)>=TASKS[b].steps.length)||a-b).map(i=>{const t=TASKS[i],n=t.steps.length,k=posOf(i),q=dn(i).length;return `<button type="button" class="pc${i===ti?' on':''}" data-i="${i}"><b>${esc(t.task)}<span>${k>=n?'✓ done':q+'/'+n}</span></b><div class="pb"><i style="width:${Math.round(q/n*100)}%"></i></div><small>${k>=n?'All steps done 🎉':'Next: '+esc(t.steps[k][0])}</small></button>`}).join('')+'<button type="button" class="add" id="pjadd">+ Add a task</button>';
   $('pjx').onclick=()=>pjClose();$('pjadd').onclick=()=>{pjClose();tcOpen(true);$('tct').value='New task: ';};
   p.querySelectorAll('.pc').forEach(c=>c.onclick=()=>pjTask(+c.dataset.i))}
-function pjTask(i){const t=TASKS[i],k=posOf(i),q=dn(i).length,p=$('pj');p.innerHTML=`<header><button type="button" id="pjb" aria-label="Back">←</button><h2>${esc(t.task)}</h2></header>`+(q>0&&k<t.steps.length?`<button type="button" class="add" id="pjd">✓ ${q} done · show</button>`:'')+t.steps.map((s,j)=>`<div class="st ${isD(i,j)?'d':j===k?'c':''}"${isD(i,j)&&k<t.steps.length?' hidden':''} data-j="${j}"><em>${isD(i,j)?'✓':''}</em><span>${esc(s[0])}</span>${s[2]?`<a href="${esc(s[2])}" target="_blank" rel="noopener" aria-label="Open link">↗</a>`:''}</div>`).join('');
+function pjTask(i){const t=TASKS[i],k=posOf(i),q=dn(i).length,p=$('pj');p.innerHTML=`<header><button type="button" id="pjb" aria-label="Back">←</button><h2>${esc(t.task)}</h2></header>`+(q>0&&k<t.steps.length?`<button type="button" class="add" id="pjd">✓ ${q} done · show</button>`:'')+ordr(i).map(j=>[t.steps[j],j]).map(([s,j])=>`<div class="st ${isD(i,j)?'d':j===k?'c':''}"${isD(i,j)&&k<t.steps.length?' hidden':''} data-j="${j}"><em>${isD(i,j)?'✓':''}</em><span>${esc(s[0])}</span>${one(s[2])?`<a href="${esc(one(s[2]))}" target="_blank" rel="noopener" aria-label="Open link">↗</a>`:''}</div>`).join('');
   $('pjb').onclick=()=>pjList();const pd=$('pjd');if(pd)pd.onclick=()=>{p.querySelectorAll('.st.d').forEach(r=>r.hidden=false);pd.remove()};
   p.querySelectorAll('.st').forEach(r=>r.onclick=e=>{if(e.target.closest('a'))return;const j=+r.dataset.j;ownOff();pause();reset();save();ti=i;home=at(i);ci=j;save();fold(true);showStep();pjClose()});p.scrollTop=0}
 function pjOpen(){pjList();$('pj').hidden=false;try{history.pushState({pj:1},'')}catch(e){}}
@@ -415,7 +424,15 @@ const rgba=(h,a)=>{if(h.length===4)h='#'+h[1]+h[1]+h[2]+h[2]+h[3]+h[3];const n=p
 const lin=(x,x0,y0,x1,y1,st)=>{const q=x.createLinearGradient(x0,y0,x1,y1);st.forEach((c,i)=>Array.isArray(c)?q.addColorStop(c[0],c[1]):q.addColorStop(i/(st.length-1),c));return q};
 const glow=(x,cx,cy,r,c,a)=>{const q=x.createRadialGradient(cx,cy,0,cx,cy,r);q.addColorStop(0,rgba(c,a));q.addColorStop(.45,rgba(c,a*.38));q.addColorStop(1,rgba(c,0));x.fillStyle=q;x.fillRect(cx-r,cy-r,r*2,r*2)};
 const poly=(x,p,f)=>{x.beginPath();p.forEach(([a,b],i)=>i?x.lineTo(a,b):x.moveTo(a,b));x.closePath();x.fillStyle=f;x.fill()};
-const cnv=(a,b)=>{const c=document.createElement('canvas');c.width=Math.max(1,Math.round(a));c.height=Math.max(1,Math.round(b));return c};
+/* phones may wipe stored pictures while the app is in the background. lost = paint the world again on the next frame */
+let lost=false,repaired=0;
+const cnv=(a,b)=>{const c=document.createElement('canvas');c.width=Math.max(1,Math.round(a));c.height=Math.max(1,Math.round(b));c.addEventListener('contextrestored',()=>{lost=true});return c};
+const pin=document.createElement('canvas');pin.width=pin.height=1;const pinx=pin.getContext('2d',{willReadFrequently:true});
+/* is the ground still there? one pixel of it is always solid */
+function check(){if(document.hidden||!Ls)return;const l=Ls[3][0],k=l.c.width/l.w;pinx.clearRect(0,0,1,1);try{pinx.drawImage(l.c,Math.round(40*k),Math.round((l.up+60)*k),1,1,0,0,1,1);if(pinx.getImageData(0,0,1,1).data[3]<200)lost=true}catch(e){lost=true}}
+const checks=()=>[60,400,1500,4000,9000].forEach(d=>setTimeout(check,d));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)checks()});addEventListener('pageshow',checks);addEventListener('focus',checks);setInterval(check,15000);
+function repair(){lost=false;repaired++;grain=mkGrain();auc=mkAuc();auC=hvn=null;auT=hvT=-9;build(key)}
 /* a layer is a strip that repeats sideways; y=0 is the ground line */
 function layer(lw,up,down,s,fn){const c=cnv(lw*s,(up+down)*s),x=c.getContext('2d');x.scale(s,s);x.translate(0,up);fn(x,lw);return{c,w:lw,up,h:up+down}}
 /* draw a thing so that it wraps over the strip's edge */
@@ -758,7 +775,7 @@ Object.assign(HERO,{
 const q3=(t,o)=>Math.sin(t*4+o*2)*1.200,dino=HERO.dino;
 const star=(x,u,v,z,c)=>{x.fillStyle=c;x.beginPath();for(let k=0;k<10;k++){const m=k%2?z*.45:z;x.lineTo(u+Math.cos(k*.6283-1.571)*m,v+Math.sin(k*.6283-1.571)*m)}x.fill()};
 /* paint pass: warm light from the left, cool shade on the right, a fine grain; drawn once per frame, then placed */
-const HU=250,hc=cnv(4,4),hx2=hc.getContext('2d'),grain=(()=>{const c=cnv(128,128),x=c.getContext('2d');for(let i=0;i<5200;i++){x.fillStyle=Math.random()<.5?'rgba(255,240,215,.075)':'rgba(60,30,80,.06)';x.fillRect(Math.random()*128,Math.random()*128,1,1)}return c})();
+const HU=250,hc=cnv(4,4),hx2=hc.getContext('2d'),mkGrain=()=>{const c=cnv(128,128),x=c.getContext('2d');for(let i=0;i<5200;i++){x.fillStyle=Math.random()<.5?'rgba(255,240,215,.075)':'rgba(60,30,80,.06)';x.fillRect(Math.random()*128,Math.random()*128,1,1)}return c};let grain=mkGrain();
 let art='dracula',W01=0,JT=-9,hb=0,hv=0;
 function paint(k,R,go){const q=Math.ceil(HU*k*D);if(hc.width!==q){hc.width=q;hc.height=q}const x=hx2;x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.clearRect(0,0,q,q);x.setTransform(k*D,0,0,k*D,q*.54,q*.8);
   x.save();CREW[art]?HERO[art](x,R.ph*TAU,go,R.t):HERO[art](x,R);x.restore();
@@ -803,7 +820,7 @@ const DAY=[[0,'own'],[1,'own'],[9,'gold'],[14,'dusk'],[19,'night'],[32,'night'],
 const hx=h=>{const n=parseInt(h.slice(1),16);return[n>>16,n>>8&255,n&255]},mc=(a,b,k)=>{const p=hx(a),q=hx(b);return'#'+p.map((v,i)=>Math.round(v+(q[i]-v)*k).toString(16).padStart(2,'0')).join('')};
 function mood(sec){const L=light0?NIGHT:DAY,m=sec<CALM?0:((sec-CALM)/60)%45;let i=0;while(m>=L[i+1][0])i++;const A=MOOD[L[i][1]],Z=MOOD[L[i+1][1]],k=A===Z?0:ease((m-L[i][0])/(L[i+1][0]-L[i][0])),f=n=>A[n]+(Z[n]-A[n])*k;
   return{sky:w.sky.map((c,j)=>mc((A.sky||w.sky)[j],(Z.sky||w.sky)[j],k)),mul:mc(A.mul,Z.mul,k),add:[mc(A.add[0],Z.add[0],k),A.add[1]+(Z.add[1]-A.add[1])*k],a:f('a'),b:f('b'),st:f('st'),cl:f('cl'),au:f('au'),dk:f('dk')}}
-const auc=(()=>{const c=cnv(4,200),x=c.getContext('2d');x.fillStyle=lin(x,0,0,0,200,[[0,'rgba(150,110,255,0)'],[.35,'rgba(130,130,255,.35)'],[.75,'rgba(90,255,200,.8)'],[1,'rgba(90,255,190,0)']]);x.fillRect(0,0,4,200);return c})();
+const mkAuc=()=>{const c=cnv(4,200),x=c.getContext('2d');x.fillStyle=lin(x,0,0,0,200,[[0,'rgba(150,110,255,0)'],[.35,'rgba(130,130,255,.35)'],[.75,'rgba(90,255,200,.8)'],[1,'rgba(90,255,190,0)']]);x.fillRect(0,0,4,200);return c};let auc=mkAuc();
 /* painted small and about 11 times a second, then stretched: soft and cheap */
 function aurora(t,a){const aw=Math.ceil(W/2),ah=Math.ceil(H*.26);if(!auC||auC.width!==aw||auC.height!==ah){auC=cnv(aw,ah);auT=-9}if(t-auT>.09||t<auT){auT=t;const x=auC.getContext('2d');x.clearRect(0,0,aw,ah);x.globalCompositeOperation='lighter';for(let k=0;k<2;k++)for(let i=0;i<aw;i+=2){const u=i*2,q=Math.sin(u*.011+t*.16+k*2)+.5*Math.sin(u*.027-t*.11+k),b=H*(.05+k*.035)+q*13,h=H*.1*(.75+.25*Math.sin(u*.05+t*.5+k*3));x.globalAlpha=.34+.2*Math.sin(u*.021-t*.3+k*4);x.drawImage(auc,1,0,2,200,i,b,2,h)}x.globalAlpha=1;x.globalCompositeOperation='source-over'}
   g.globalCompositeOperation='screen';g.globalAlpha=a;g.drawImage(auC,0,H*.06,W,H*.52);g.globalAlpha=1;g.globalCompositeOperation='source-over'}
@@ -1281,7 +1298,7 @@ function birds(t){if(!w.birds)return;const [c,n,s]=w.birds;g.strokeStyle=c;g.lin
 const spark=(x,y,n,f)=>{for(let i=0;i<n;i++)B.push(f(i,x,y))};
 let raf=0,pace=16,slow=0;
 function frame(ms){
-  requestAnimationFrame(frame);/* a phone that can't keep up drops to a steady 30 */if(ms-raf<200)pace+=(ms-raf-pace)*.02;raf=ms;if(pace>25)slow=1;if(document.hidden||!Ls||ms-last<(calm?400:slow?28:12))return;
+  requestAnimationFrame(frame);/* a phone that can't keep up drops to a steady 30 */if(ms-raf<200)pace+=(ms-raf-pace)*.02;raf=ms;if(pace>25)slow=1;if(document.hidden||!Ls||ms-last<(calm?400:slow?28:12))return;if(lost)repair();
   if((ms/500|0)!==(last/500|0))seat();const dt=Math.min(.1,(ms-last)/1000),t=ms/1000,run=!!timer;last=ms;
   W01+=((run?1:0)-W01)*(1-Math.exp(-dt*7));if(W01<.002)W01=0;if(!calm)dist+=V*W01*dt;const ty=floorY();gy=gy?gy+(ty-gy)*Math.min(1,dt*6):ty;
   g.setTransform(D,0,0,D,0,0);const e=now();journey(dt,e,run);const M=mood(tm),dk=light0||M.dk>.5;ink(dk);hk+=((dk&&!light0?1:0)-hk)*Math.min(1,dt*1.5);heaven(t,M);
@@ -1310,14 +1327,14 @@ function frame(ms){
 const seat=()=>{const q=$('time').getBoundingClientRect();ty0=q.top+q.height*.62;/* little room above the character: points move to the bar's right end */$('wrap').classList.toggle('tight',$('panel').getBoundingClientRect().top-$('bar').getBoundingClientRect().bottom<180)};
 function size(){seat();const a=innerWidth,b=innerHeight,d=Math.min(devicePixelRatio||1,2);if(a===W&&b===H&&d===D)return;const re=a!==W||Math.abs(b-H)>140;W=a;D=d;H=b;cv.width=W*D;cv.height=H*D;if(re&&key)build(key);gy=0}
 addEventListener('resize',size);
-return{next:()=>calm?(tot%300)/300:nextEv?Math.min(1,Math.max(0,(tot-prevEv)/(nextEv-prevEv))):0,pic,evs:Object.keys(EV),keys:HEROES,all:Object.keys(HERO),start(n,m,v){if(m)tot=tm=m*60,nextEv=tot+60;if(EV[v])ev={n:v,q:0};art=n;CN={};const k=CREW[n]||n;size();build(k);requestAnimationFrame(frame)}}
+return{next:()=>calm?(tot%300)/300:nextEv?Math.min(1,Math.max(0,(tot-prevEv)/(nextEv-prevEv))):0,check,get repaired(){return repaired},pic,evs:Object.keys(EV),keys:HEROES,all:Object.keys(HERO),start(n,m,v){if(m)tot=tm=m*60,nextEv=tot+60;if(EV[v])ev={n:v,q:0};art=n;CN={};const k=CREW[n]||n;size();build(k);requestAnimationFrame(frame)}}
 })();
 const ST=SC.keys,[want,wm,wv]=location.hash.slice(1).split('/');SC.start(SC.all.includes(want)?want:ST[Math.floor(Math.random()*ST.length)],+wm||0,wv);
 $('done').addEventListener('click',()=>{if(own){pause();logWin($('step').value.trim()||'New task','OWN');ownOff();confetti();say('Done 🔥');return}
   if(fin()){if(nextP()>=0){ti=nextP();home=ci=at(ti);save();showStep();say('');$('play').click()}return}
   if(isD(ti,ci)){if(home<SN()){pause();reset();ci=home;showStep()}return}
   /* some boxes ticked but not all: the win also says what is left */const L=items(),c=ckGet(),left=L.length&&c.some(Boolean)?L.filter((_,i)=>!c[i]).map(x=>x[0]):[];
-  pause();reset();logWin(stepAt(ci),TK().id,left);ckSet(null);dn(ti).push(ci);home=ci=openFrom(ti,(ci+1)%SN());save();if(fin())confetti();showStep();say('Spark done 🔥');if(!fin())$('play').click()});
+  pause();reset();logWin(stepAt(ci),TK().id,left);ckSet(null);{/* ticked one off while peeking? back to the step he was on */const h=home;dn(ti).push(ci);home=ci=h<SN()&&!isD(ti,h)?h:openFrom(ti,(ci+1)%SN())}save();if(fin())confetti();showStep();say('Spark done 🔥');if(!fin())$('play').click()});
 draw();
 
 /* sounds */
