@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-v="47577c0a57ee">
+<html lang="en" data-v="580ea2ebceb3">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -19,7 +19,7 @@
 .su button[hidden]{display:none}.su button:disabled{opacity:.5}.su .q{background:none;color:#eef1ff;border:1px solid #ffffff2b}
 .su input{min-height:52px;padding:0 16px;border-radius:14px;border:1px solid #ffffff40;background:#13161f;font-size:16px}
 </style>
-<script src="shell.js?47577c0a57ee"></script>
+<script src="shell.js?580ea2ebceb3"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;700;900&family=Quicksand:wght@500&display=swap" rel="stylesheet">
 <style>
@@ -125,6 +125,14 @@ textarea:focus{outline:none;border-bottom-color:var(--neon)}
 .row{display:flex;gap:10px;justify-content:center;width:100%}
 .row button{min-height:50px;padding:0 22px;border-radius:999px;border:1px solid var(--line);color:var(--dim)}
 #done{flex:1;max-width:300px;background:var(--neon);border-color:var(--neon);color:#0b0e1a;font-weight:700;font-size:17px}
+/* own thing: a timer for anything that is not in the plan */
+#tsw button.own{border-style:dashed;color:var(--ink)}
+#tsw button.own.on{border-style:solid}
+#ownx{display:none;margin-left:auto;min-height:32px;padding:0 4px;font-size:13px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.own #ownx{display:block}.own #dots,.own #streak,.own #hbtn{display:none}
+.own .stepw textarea{cursor:text;caret-color:var(--neon);user-select:text;-webkit-user-select:text}
+.own .stepw textarea:focus{border-bottom-color:var(--neon)}
+.own .stepw textarea::placeholder{color:var(--dim);opacity:.8;font-weight:500}
 #tsw button.all{color:var(--neon);border-color:#8ea2ff66}
 #pj{position:fixed;inset:0;z-index:25;background:var(--bg);overflow-y:auto;padding:max(18px,env(safe-area-inset-top)) 16px 28px;display:flex;flex-direction:column;gap:12px}
 #pj[hidden]{display:none}
@@ -157,7 +165,7 @@ textarea:focus{outline:none;border-bottom-color:var(--neon)}
 </div>
 <div class="panel" id="panel">
 <button id="fold" aria-label="Show or hide other tasks"><svg viewBox="0 0 18 9"><path d="M2 2l7 5 7-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-<div id="tsw" aria-label="Tasks"></div><div id="meta"><span id="plabel"></span><span id="dots"></span><span id="streak"></span></div>
+<div id="tsw" aria-label="Tasks"></div><div id="meta"><span id="plabel"></span><span id="dots"></span><span id="streak"></span><button id="ownx" type="button"></button></div>
 <div class="stepw"><textarea id="step" rows="1" readonly aria-label="Current step, tap for how-to">Grab your laptop and open it</textarea><button id="hbtn" aria-label="How to do this step" aria-expanded="false"><svg viewBox="0 0 15 10"><path d="M1 5h12M9 1l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
 <div id="nextl"></div>
 <div id="how" hidden><p id="howtxt"></p><a id="howgo" target="_blank" rel="noopener" hidden>Open ↗</a></div>
@@ -188,17 +196,21 @@ const PLAY='M7 4.2c0-1.300 1.400-2.100 2.500-1.400l11 7.300c1 .7 1 2.100 0 2.800
 /* Spark tasks are LIVE: Claude writes db doc spark/plan {rev, current, tasks:[{id,task,doneWhen,at,steps:[[text,how,link,[minis]]]}]} whenever tasks.md changes (bump rev). FALLBACK is only used until it loads. */
 const TASKS=[];
 const FALLBACK=SPARK.plan;
-let POS={},ti=0,ci=0;
+let POS={},ti=0,ci=0,own=false;
 function loadPlan(p){if(!p||!Array.isArray(p.tasks)||!p.tasks.length)return false;const T0=TASKS.slice();TASKS.length=0;p.tasks.forEach(t=>{if(t&&Array.isArray(t.steps)&&t.steps.length)TASKS.push(t)});if(!TASKS.length){T0.forEach(t=>TASKS.push(t));return false}
   let pos={};try{pos=JSON.parse(store.get('spark-pos','{}'))||{}}catch(e){}let cur=store.get('spark-cur','');
   if(String(p.rev)!==store.get('spark-rev','')){pos={};TASKS.forEach(t=>pos[t.id]=t.at||0);cur=p.current||'';store.set('spark-rev',String(p.rev));store.set('spark-pos',JSON.stringify(pos));store.set('spark-cur',cur)}
   TASKS.forEach(t=>{if(pos[t.id]==null)pos[t.id]=t.at||0});POS=pos;ti=Math.max(0,TASKS.findIndex(t=>t.id===cur));ci=Math.min(+POS[TASKS[ti].id]||0,TASKS[ti].steps.length);return true}
-function tswDraw(){const b=$('tsw');b.innerHTML='';TASKS.forEach((t,i)=>{const n=t.steps.length,k=i===ti?ci:(+POS[t.id]||0),e=document.createElement('button');e.type='button';e.className=i===ti?'on':'';e.textContent=k>=n?t.task+' ✓':`${t.task} · ${k+1}/${n}`;e.addEventListener('click',()=>{if(i===ti)return;pause();reset();save();fold(true);ti=i;ci=Math.min(+POS[t.id]||0,n);tiny=false;mi=0;save();showStep()});b.appendChild(e)});{const e=document.createElement('button');e.type='button';e.className='all';e.textContent='All projects →';e.addEventListener('click',()=>pjOpen());b.appendChild(e)}const a=b.querySelector('.on');if(a)a.scrollIntoView({block:'nearest',inline:'nearest'})}
+function tswDraw(){const b=$('tsw');b.innerHTML='';{const e=document.createElement('button');e.type='button';e.className='own'+(own?' on':'');e.textContent='+ My own thing';e.addEventListener('click',()=>own?fold(true):ownOn());b.appendChild(e)}TASKS.forEach((t,i)=>{const n=t.steps.length,k=i===ti?ci:(+POS[t.id]||0),e=document.createElement('button');e.type='button';e.className=i===ti&&!own?'on':'';e.textContent=k>=n?t.task+' ✓':`${t.task} · ${k+1}/${n}`;e.addEventListener('click',()=>{if(i===ti){if(own){ownOff();fold(true)}return}ownOff();pause();reset();save();fold(true);ti=i;ci=Math.min(+POS[t.id]||0,n);tiny=false;mi=0;save();showStep()});b.appendChild(e)});{const e=document.createElement('button');e.type='button';e.className='all';e.textContent='All projects →';e.addEventListener('click',()=>pjOpen());b.appendChild(e)}const a=b.querySelector('.on');if(a)a.scrollIntoView({block:'nearest',inline:'nearest'})}
 const TK=()=>TASKS[Math.min(ti,TASKS.length-1)],SN=()=>TK().steps.length,fin=()=>ci>=SN();
 const stepObj=i=>i>=SN()?[TASKS[ti+1]?TASKS[ti+1].task:'All tasks done 🎉','That task is done. Tap Next task? to start this one.','',[]]:TK().steps[i],stepAt=i=>stepObj(i)[0];
 function save(){POS[TK().id]=ci;store.set('spark-pos',JSON.stringify(POS));store.set('spark-cur',TK().id)}
 loadPlan(FALLBACK);
 function showStep(){$('step').value=tiny?micro()[mi]:stepAt(ci);howFill();howToggle(false);fit()}
+/* own thing: starts at once, the name is optional; the plan's step waits untouched. Saved as a win with task 'OWN' */
+function ownSet(o){own=o;$('wrap').classList.toggle('own',o);const t=$('step');t.readOnly=!o;o?t.setAttribute('maxlength',90):t.removeAttribute('maxlength');t.placeholder=o?'What is it? (optional)':'';t.setAttribute('aria-label',o?'Name your own thing, optional':'Current step, tap for how-to')}
+function ownOn(){pause();reset();tiny=false;mi=0;$('pts').textContent='';ownSet(true);$('step').value='';howToggle(false);meta();fit();$('play').click()}
+function ownOff(){if(!own)return;pause();reset();ownSet(false);$('step').blur();showStep()}
 let tiny=false,mi=0;const micro=()=>stepObj(ci)[3]||[];
 function howFill(){const s=stepObj(ci);$('howtxt').textContent=tiny?'Mini step: just this, nothing else, then tap Done. After the last mini step the whole step counts.':(s[1]||'');$('howgo').hidden=!s[2];if(s[2])$('howgo').href=s[2];meta()}
 const today=()=>new Date().toLocaleDateString('sv');
@@ -207,13 +219,14 @@ function meta(){tswDraw();const n=SN(),nx=TASKS[ti+1];
   $('plabel').textContent=fin()?`🎉 ${TK().task} done!`:TK().task+` · ${ci+1}/${n}`+(tiny?` · mini ${mi+1}/${micro().length}`:'');
   $('dots').innerHTML=TK().steps.map((_,i)=>`<i data-i="${i}" class="${fin()||i<ci?'d':i===ci?'c':''}"></i>`).join('');
   $('nextl').textContent='';
+  if(own){$('plabel').textContent='My own thing';$('ownx').textContent='← '+TK().task;$('big').hidden=true;$('done').textContent='✓ Done';$('done').disabled=false;$('done').style.opacity=1;return}
   const s=streak();$('streak').textContent=s?`🔥 ${s} today`:'';
   $('big').hidden=tiny||!micro().length||fin();
   $('done').textContent=fin()?(nx?'Next task?':'All done 🎉'):'✓ Done';$('done').disabled=fin()&&!nx;$('done').style.opacity=fin()&&!nx?.4:1}
 $('dots').addEventListener('click',e=>{const d=e.target.closest('i');if(!d)return;pause();reset();tiny=false;mi=0;ci=+d.dataset.i;save();$('step').value=stepAt(ci);howFill();howToggle(false);fit()});
 $('big').addEventListener('click',()=>{if(!micro().length)return;tiny=true;mi=0;$('step').value=micro()[0];fit();howFill()});
-let DB=null;(async()=>{try{if(window.claude&&claude.use)DB=await claude.use('db');if(DB){const apply=s=>{if(!s||!s.exists)return;const before=TK().id+'|'+ci+'|'+stepAt(ci);if(!loadPlan(s.data()))return;if(TK().id+'|'+ci+'|'+stepAt(ci)!==before){pause();reset();tiny=false;mi=0;showStep();$('pts').textContent=''}else meta()};const d=DB.doc('spark/plan');if(d.onSnapshot)d.onSnapshot(apply,()=>{});else d.get().then(apply).catch(()=>{})}}catch(e){}})();
-function logWin(text,p){const s=streak()+1;store.set('spark-day',today());store.set('spark-n',s);if(DB){try{DB.doc('wins/'+Date.now()).set({at:new Date().toISOString(),step:text,task:TK().id,points:p}).catch(()=>{})}catch(e){}}}
+let DB=null;(async()=>{try{if(window.claude&&claude.use)DB=await claude.use('db');if(DB){const apply=s=>{if(!s||!s.exists)return;const before=TK().id+'|'+ci+'|'+stepAt(ci);if(!loadPlan(s.data()))return;if(own){meta();return}if(TK().id+'|'+ci+'|'+stepAt(ci)!==before){pause();reset();tiny=false;mi=0;showStep();$('pts').textContent=''}else meta()};const d=DB.doc('spark/plan');if(d.onSnapshot)d.onSnapshot(apply,()=>{});else d.get().then(apply).catch(()=>{})}}catch(e){}})();
+function logWin(text,p,id=TK().id){const s=streak()+1;store.set('spark-day',today());store.set('spark-n',s);if(DB){try{DB.doc('wins/'+Date.now()).set({at:new Date().toISOString(),step:text,task:id,points:p}).catch(()=>{})}catch(e){}}}
 function howToggle(open){const o=open??$('how').hidden;$('how').hidden=!o;$('hbtn').setAttribute('aria-expanded',o);$('hbtn').classList.toggle('open',o)}
 $('hbtn').addEventListener('click',()=>howToggle());
 function confetti(){const c=['#8ea2ff','#7fe0d9','#ffe27a','#ff8fc7','#b48bff'];const box=document.createElement('div');box.className='conf';for(let i=0;i<60;i++){const s=document.createElement('i');s.style.left=Math.random()*100+'%';s.style.background=c[i%c.length];s.style.animationDelay=Math.random()*.4+'s';s.style.setProperty('--dx',(Math.random()*120-60)+'px');s.style.setProperty('--r',(Math.random()*720)+'deg');box.appendChild(s)}document.body.appendChild(box);setTimeout(()=>box.remove(),2600)}
@@ -225,7 +238,7 @@ function pjList(){const p=$('pj');p.innerHTML='<header><button type="button" id=
   p.querySelectorAll('.pc').forEach(c=>c.onclick=()=>pjTask(+c.dataset.i))}
 function pjTask(i){const t=TASKS[i],k=posOf(i),p=$('pj');p.innerHTML=`<header><button type="button" id="pjb" aria-label="Back">←</button><h2>${esc(t.task)}</h2></header>`+(k>0&&k<t.steps.length?`<button type="button" class="add" id="pjd">✓ ${k} done · show</button>`:'')+t.steps.map((s,j)=>`<div class="st ${j<k?'d':j===k?'c':''}"${j<k&&k<t.steps.length?' hidden':''} data-j="${j}"><em>${j<k?'✓':''}</em><span>${esc(s[0])}</span>${s[2]?`<a href="${esc(s[2])}" target="_blank" rel="noopener" aria-label="Open link">↗</a>`:''}</div>`).join('');
   $('pjb').onclick=()=>pjList();const pd=$('pjd');if(pd)pd.onclick=()=>{p.querySelectorAll('.st.d').forEach(r=>r.hidden=false);pd.remove()};
-  p.querySelectorAll('.st').forEach(r=>r.onclick=e=>{if(e.target.closest('a'))return;const j=+r.dataset.j;pause();reset();save();ti=i;ci=j;tiny=false;mi=0;save();fold(true);showStep();pjClose()});p.scrollTop=0}
+  p.querySelectorAll('.st').forEach(r=>r.onclick=e=>{if(e.target.closest('a'))return;const j=+r.dataset.j;ownOff();pause();reset();save();ti=i;ci=j;tiny=false;mi=0;save();fold(true);showStep();pjClose()});p.scrollTop=0}
 function pjOpen(){pjList();$('pj').hidden=false;try{history.pushState({pj:1},'')}catch(e){}}
 function pjClose(){if($('pj').hidden)return;$('pj').hidden=true;try{if(history.state&&history.state.pj)history.back()}catch(e){}}
 addEventListener('popstate',()=>{$('pj').hidden=true});
@@ -238,11 +251,11 @@ $('tcx').addEventListener('click',()=>tcOpen(false));
 $('tcmic').addEventListener('click',()=>{if(!DIC)return;if(listening){DIC.stop().catch(()=>{});return}DIC.start().catch(()=>{$('tcmsg').textContent='Mic not available. Type or use your keyboard mic.'})});
 $('tcs').addEventListener('click',()=>{const text=$('tct').value.trim();if(!text){tcOpen(false);return}
   const done=m=>{$('tcmsg').textContent=m;$('tct').value='';setTimeout(()=>tcOpen(false),900)};
-  if(DB){DB.doc('thoughts/'+Date.now()).set({at:new Date().toISOString(),text,task:TK().id}).then(()=>done('Caught ✓ Claude will pick it up')).catch(()=>{store.set('spark-thoughts',(store.get('spark-thoughts','')+'\n'+text).trim());done('Saved on this phone')})}
+  if(DB){DB.doc('thoughts/'+Date.now()).set({at:new Date().toISOString(),text,task:own?'OWN':TK().id}).then(()=>done('Caught ✓ Claude will pick it up')).catch(()=>{store.set('spark-thoughts',(store.get('spark-thoughts','')+'\n'+text).trim());done('Saved on this phone')})}
   else{store.set('spark-thoughts',(store.get('spark-thoughts','')+'\n'+text).trim());done('Saved on this phone')}});
 $('step').value=stepAt(ci);howFill();
 const fit=()=>{const t=$('step');t.style.height='auto';t.style.height=t.scrollHeight+'px'};
-$('step').addEventListener('click',()=>{$('step').blur();howToggle()});fit();addEventListener('resize',fit);
+$('step').addEventListener('click',()=>{if(own)return;$('step').blur();howToggle()});$('step').addEventListener('input',fit);$('step').addEventListener('keydown',e=>{if(own&&e.key==='Enter'){e.preventDefault();$('step').blur()}});$('ownx').addEventListener('click',ownOff);fit();addEventListener('resize',fit);
 const mmss=s=>`${Math.floor(s/60)}:${String(Math.floor(s)%60).padStart(2,'0')}`;
 const now=()=>timer?elapsed+(Date.now()-runFrom)/1000:elapsed;
 const pts=e=>Math.max(0,Math.floor((Math.min(e,CAP)-BASE)/300));
@@ -691,7 +704,7 @@ addEventListener('resize',size);
 return{keys:HEROES,all:Object.keys(HERO),start(n){art=n;CN={};const k=CREW[n]||n;size();build(k);requestAnimationFrame(frame)}}
 })();
 const ST=SC.keys,want=location.hash.slice(1);SC.start(SC.all.includes(want)?want:ST[Math.floor(Math.random()*ST.length)]);
-$('done').addEventListener('click',()=>{if(fin()){if(ti<TASKS.length-1){ti++;ci=Math.min(+POS[TK().id]||0,SN());tiny=false;mi=0;save();$('step').value=stepAt(ci);howFill();howToggle(false);fit();$('pts').textContent='';$('play').click()}return}pause();const p=pts(elapsed);reset();if(tiny&&mi<micro().length-1){mi++;$('step').value=micro()[mi];howFill();howToggle(false);fit();$('play').click();return}logWin(stepAt(ci),p);tiny=false;mi=0;ci++;save();if(fin())confetti();$('step').value=stepAt(ci);howFill();howToggle(false);fit();$('pts').textContent=p?`Spark done · ⚡ ${p} point${p===1?'':'s'}`:'Spark done 🔥';if(!fin())$('play').click()});
+$('done').addEventListener('click',()=>{if(own){pause();const p=pts(elapsed);logWin($('step').value.trim()||'My own thing',p,'OWN');ownOff();confetti();$('pts').textContent=p?`Done · ⚡ ${p} point${p===1?'':'s'}`:'Done 🔥';return}if(fin()){if(ti<TASKS.length-1){ti++;ci=Math.min(+POS[TK().id]||0,SN());tiny=false;mi=0;save();$('step').value=stepAt(ci);howFill();howToggle(false);fit();$('pts').textContent='';$('play').click()}return}pause();const p=pts(elapsed);reset();if(tiny&&mi<micro().length-1){mi++;$('step').value=micro()[mi];howFill();howToggle(false);fit();$('play').click();return}logWin(stepAt(ci),p);tiny=false;mi=0;ci++;save();if(fin())confetti();$('step').value=stepAt(ci);howFill();howToggle(false);fit();$('pts').textContent=p?`Spark done · ⚡ ${p} point${p===1?'':'s'}`:'Spark done 🔥';if(!fin())$('play').click()});
 draw();
 
 /* sounds */
