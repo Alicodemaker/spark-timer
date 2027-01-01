@@ -35,12 +35,18 @@ rep('</title>', '''</title>
 .su button[hidden]{display:none}.su button:disabled{opacity:.5}.su .q{background:none;color:#eef1ff;border:1px solid #ffffff2b}
 .su input{min-height:52px;padding:0 16px;border-radius:14px;border:1px solid #ffffff40;background:#13161f;font-size:16px}
 </style>
+<script>window.VOICE=@VOICE@</script>
+<script src="dictation.js"></script>
 <script src="shell.js"></script>''')
 private += [pl] + [x['u'] for x in sounds]
 for bad in private: assert bad not in s, 'private text left in the page'
-v = hashlib.sha256((s + ''.join((here / f).read_text() for f in ['shell.js', 'sw.js', 'manifest.webmanifest'])).encode()).hexdigest()[:12]
+# the voice files by content: the page knows their size and hash, so a changed file changes the version and is downloaded again
+files = {f: {'h': hashlib.sha256((here / 'voice' / f).read_bytes()).hexdigest()[:16], 'size': (here / 'voice' / f).stat().st_size}
+         for f in ['worker.js', 'mic.js', 'tinyasr-relaxed.wasm', 'tinyasr.wasm', 'silero_vad.onnx.gz', 'en-ru-uk.tzf.gz']}
+rep('@VOICE@', json.dumps({'v': hashlib.sha256(json.dumps(files).encode()).hexdigest()[:12], 'cache': 'spark-voice-1', 'files': files}))
+v = hashlib.sha256((s + ''.join((here / f).read_text() for f in ['shell.js', 'dictation.js', 'sw.js', 'manifest.webmanifest'])).encode()).hexdigest()[:12]
 rep('<html lang="en">', f'<html lang="en" data-v="{v}">')
-s = s.replace('src="shell.js"', f'src="shell.js?{v}"')
+s = s.replace('src="shell.js"', f'src="shell.js?{v}"').replace('src="dictation.js"', f'src="dictation.js?{v}"')
 (here / 'index.html').write_text(s, encoding='utf-8'); (here / 'version.txt').write_text(v + '\n')
 if len(sys.argv) > 2: pathlib.Path(sys.argv[2]).write_text(json.dumps({'playlist': pl, 'sounds': sounds}, ensure_ascii=False, indent=0))
 print(v, len(s), len(sounds))

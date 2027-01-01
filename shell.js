@@ -46,17 +46,9 @@
     };
   } };
 
-  /* the mic in the thought catcher, where the browser has speech recognition */
-  const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
-  const dictation = Rec && (() => {
-    const on = { p() {}, f() {}, s() {} }; let r = null;
-    return { onPartial: f => on.p = f, onFinal: f => on.f = f, onState: f => on.s = f,
-      async stop() { r && r.stop() },
-      async start() { r = new Rec(); r.lang = 'en-US'; r.interimResults = true; r.continuous = false;
-        r.onstart = () => on.s({ state: 'listening' }); r.onend = () => on.s({ state: 'idle' }); r.onerror = () => on.s({ state: 'idle' });
-        r.onresult = e => { const x = e.results[e.results.length - 1]; (x.isFinal ? on.f : on.p)({ text: x[0].transcript.trim() }) }; r.start() } };
-  })();
-  window.claude = { use: async n => n === 'db' ? db : n === 'dictation' ? dictation || null : null };
+  /* the mic in the thought catcher: dictation.js picks the engine; null = no mic button */
+  const dictation = makeDictation(window.VOICE);
+  window.claude = { use: async n => n === 'db' ? db : n === 'dictation' ? dictation : null };
 
   const EMPTY = { rev: 'none', current: 'A', tasks: [{ id: 'A', task: 'Spark', doneWhen: '', at: 0, steps: [['Stand up and stretch', '', '', []]] }] };
   window.SPARK = { plan: json('spark-plan', null) || EMPTY, cfg: json('spark-cfg', {}) };
@@ -99,7 +91,7 @@
   /* updates: compare version.txt when the app opens or comes back; reload only while the timer is at the start, so a paused time is never lost */
   const mine = document.documentElement.dataset.v;
   let fresh = false;
-  const swap = () => { const p = document.getElementById('play'), t = document.getElementById('tc'); if (fresh && !(p && (p.classList.contains('run') || document.getElementById('time').textContent !== '2:00')) && (!t || t.hidden) && !document.getElementById('setup')) location.reload() };
+  const swap = () => { if (dictation?.busy) return; const p = document.getElementById('play'), t = document.getElementById('tc'); if (fresh && !(p && (p.classList.contains('run') || document.getElementById('time').textContent !== '2:00')) && (!t || t.hidden) && !document.getElementById('setup')) location.reload() };
   async function update() {
     try {
       const v = (await (await fetch('version.txt', { cache: 'no-store' })).text()).trim();
